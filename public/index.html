@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Saudi Expat Services & Live Exit Re-Entry Visa Check</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .arabic { font-family: 'Cairo', sans-serif; direction: rtl; }
+    @media print {
+      body * { visibility: hidden; }
+      #certificate-printable, #certificate-printable * { visibility: visible; }
+      #certificate-printable {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        box-shadow: none !important;
+        border: 2px solid #000 !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-white text-slate-900 antialiased">
+
+  <!-- Top Header -->
+  <header class="border-b border-slate-200 bg-white sticky top-0 z-40">
+    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-lg bg-emerald-700 text-white font-bold flex items-center justify-center">KSA</div>
+        <div>
+          <span class="font-bold text-lg text-slate-900">ExpatPrint</span>
+          <span class="block text-[11px] text-slate-500">Saudi Visa & Document Services</span>
+        </div>
+      </div>
+      <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600">
+        <a href="#visa-checker" class="hover:text-emerald-700">Exit/Re-Entry Check</a>
+        <a href="#services" class="hover:text-emerald-700">Document Services</a>
+        <a href="https://vv.muqeem.sa/" target="_blank" rel="noopener" class="text-emerald-700 font-semibold">Official Muqeem Portal ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Exit & Re-Entry Visa Checker -->
+  <main class="max-w-5xl mx-auto px-4 py-10">
+    <div class="text-center max-w-2xl mx-auto mb-8">
+      <span class="inline-block px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold mb-3">
+        100% Free Instant Lookup • Bilingual Arabic & English Print
+      </span>
+      <h1 class="text-3xl md:text-4xl font-bold text-slate-900 tracking-tight">
+        Exit & Re-Entry Visa Validity Check <span class="arabic text-emerald-700">(خروج وعودة)</span>
+      </h1>
+      <p class="text-slate-600 text-sm mt-2">
+        Check real-time Saudi Exit/Re-Entry eligibility, return-before dates, and generate a printable verification slip.
+      </p>
+    </div>
+
+    <!-- Search Card -->
+    <section id="visa-checker" class="bg-white border border-slate-200 rounded-2xl shadow-sm p-6 mb-8">
+      <form id="visaForm" class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 uppercase mb-1.5">Iqama Number (رقم الإقامة)</label>
+          <input type="text" id="iqamaNumber" required maxlength="10" placeholder="e.g. 2524855869"
+            class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-600 outline-none" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 uppercase mb-1.5">Verify By (التحقق بواسطة)</label>
+          <select id="crossMatchType"
+            class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:ring-2 focus:ring-emerald-600 outline-none">
+            <option value="visaNumber">Visa Number (رقم التأشيرة)</option>
+            <option value="passportNumber">Passport Number (رقم الجواز)</option>
+            <option value="birthDate">Date of Birth (تاريخ الميلاد)</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 uppercase mb-1.5">Enter Value (أدخل الرقم)</label>
+          <div class="flex gap-2">
+            <input type="text" id="crossMatchValue" required placeholder="e.g. 209725231 or R4226311"
+              class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-600 outline-none" />
+            <button type="submit" id="checkBtn"
+              class="px-5 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-sm rounded-xl whitespace-nowrap transition">
+              Check Now
+            </button>
+          </div>
+        </div>
+      </form>
+
+      <!-- Status / Fallback Alert -->
+      <div id="statusAlert" class="hidden mt-4 p-4 rounded-xl text-sm"></div>
+    </section>
+
+    <!-- Live Result & Generated Certificate Section -->
+    <section id="resultSection" class="hidden bg-white border border-slate-200 rounded-2xl shadow-sm p-6 md:p-8">
+      <div class="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-slate-200">
+        <div class="flex items-center gap-3">
+          <h2 class="text-2xl font-bold text-slate-900">Result</h2>
+          <span id="permitBadge" class="px-3.5 py-1 rounded-full text-xs font-semibold"></span>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <button onclick="downloadCertificatePDF()"
+            class="px-4 py-2 border border-slate-300 hover:bg-slate-50 rounded-xl text-sm font-medium flex items-center gap-2">
+            ⬇ Download Report
+          </button>
+          <button onclick="window.print()"
+            class="px-4 py-2 border border-slate-300 hover:bg-slate-50 rounded-xl text-sm font-medium flex items-center gap-2">
+            🖨 Print Report
+          </button>
+        </div>
+      </div>
+
+      <!-- Structured Key-Value Grid (Matches Screenshot Top Section) -->
+      <div id="resultGrid" class="grid grid-cols-1 md:grid-cols-2 gap-y-3 gap-x-10 py-6 text-sm border-b border-slate-200">
+      </div>
+
+      <!-- Generated Bilingual Certificate -->
+      <div class="mt-6">
+        <h3 class="text-sm font-semibold text-slate-700 mb-3">Generated Verification Certificate</h3>
+
+        <div id="certificate-printable" class="max-w-3xl mx-auto border-2 border-slate-800 p-6 md:p-10 bg-white text-slate-900">
+          <!-- Certificate Header -->
+          <div class="flex items-center justify-between pb-4 border-b border-slate-300">
+            <div class="text-left">
+              <div class="font-bold text-emerald-800 text-base">ExpatPrint KSA</div>
+              <div class="text-[11px] text-slate-500">Visa Verification Summary</div>
+            </div>
+            <div class="text-center">
+              <div class="arabic text-xl md:text-2xl font-bold text-slate-900">
+                تأشيرة خروج و عودة إلكترونية (مفرد) – خيار المدة بالأيام
+              </div>
+              <div class="text-xs md:text-sm font-bold tracking-wide uppercase mt-1">
+                ELECTRONIC EXIT RE-ENTRY VISA (SINGLE) – WITH DURATION
+              </div>
+            </div>
+            <div class="text-right text-xs font-semibold text-slate-600">
+              <div>KSA Visa Check</div>
+              <div id="certStatusText" class="text-emerald-700 font-bold">VERIFIED</div>
+            </div>
+          </div>
+
+          <!-- Bilingual Data Rows -->
+          <div id="certificateRows" class="mt-6 space-y-3 text-sm">
+          </div>
+
+          <!-- Disclaimer Footer -->
+          <div class="mt-8 pt-4 border-t border-slate-300 text-[11px] text-slate-500 flex justify-between">
+            <span>Generated via ExpatPrint Verification Tool (Non-Government Portal)</span>
+            <span id="certTimestamp"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const visaForm = document.getElementById('visaForm');
+    const statusAlert = document.getElementById('statusAlert');
+    const resultSection = document.getElementById('resultSection');
+
+    visaForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('checkBtn');
+      const iqamaNumber = document.getElementById('iqamaNumber').value.trim();
+      const crossMatchType = document.getElementById('crossMatchType').value;
+      const crossMatchValue = document.getElementById('crossMatchValue').value.trim();
+
+      btn.disabled = true;
+      btn.textContent = 'Checking...';
+      statusAlert.classList.add('hidden');
+
+      try {
+        const response = await fetch('/api/check-exit-reentry', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ iqamaNumber, crossMatchType, crossMatchValue })
+        });
+        const payload = await response.json();
+
+        if (payload.success && payload.data) {
+          renderResult(payload.data);
+        } else {
+          statusAlert.className = 'mt-4 p-4 rounded-xl text-sm bg-amber-50 border border-amber-200 text-amber-900 flex flex-wrap items-center justify-between gap-3';
+          statusAlert.innerHTML = `
+            <span>${payload.message || 'Muqeem CAPTCHA verification required for this lookup.'}</span>
+            <a href="https://vv.muqeem.sa/" target="_blank" rel="noopener"
+               class="px-4 py-2 bg-emerald-700 text-white rounded-lg font-semibold text-xs">
+              Verify Directly on vv.muqeem.sa ↗
+            </a>
+          `;
+        }
+      } catch (err) {
+        statusAlert.className = 'mt-4 p-4 rounded-xl text-sm bg-red-50 border border-red-200 text-red-800';
+        statusAlert.textContent = 'Connection error: Make sure the Node.js backend server is running.';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Check Now';
+      }
+    });
+
+    function renderResult(d) {
+      resultSection.classList.remove('hidden');
+
+      const isPermitted = d.permittedToEnter === true || String(d.status).toLowerCase() === 'valid';
+      const badge = document.getElementById('permitBadge');
+      if (isPermitted) {
+        badge.className = 'px-3.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
+        badge.textContent = '✓ Permitted to Enter';
+      } else {
+        badge.className = 'px-3.5 py-1 rounded-full text-xs font-semibold bg-red-50 text-red-700 border border-red-200';
+        badge.textContent = '⊗ Not Permitted to Enter';
+      }
+
+      const fields = [
+        ['Iqama Number', d.iqamaNumber],
+        ['Visa Number', d.visaNumber],
+        ['Full Name', d.fullName],
+        ['Passport Number', d.passportNumber],
+        ['Duration', d.duration],
+        ['Return Before Gre', d.returnBeforeGre],
+        ['Return Before Hij', d.returnBeforeHij],
+        ['Inside Kingdom', String(d.insideKingdom)],
+        ['Issue Date Gre', d.issueDateGre],
+        ['Issue Date Hij', d.issueDateHij],
+        ['Birth Date Gre', d.birthDateGre],
+        ['Birth Date Hij', d.birthDateHij],
+        ['Iqama Expiry Gre', d.iqamaExpiryGre],
+        ['Iqama Expiry Hij', d.iqamaExpiryHij]
+      ];
+
+      document.getElementById('resultGrid').innerHTML = fields.map(([label, val]) => `
+        <div><span class="font-bold text-slate-900">${label}:</span> <span class="text-slate-700">${val || '-'}</span></div>
+      `).join('');
+
+      const certRows = [
+        { en: 'Visa Number :', ar: 'رقم التأشيرة:', val: d.visaNumber },
+        { en: 'Passport Number :', ar: 'رقم الجواز:', val: d.passportNumber },
+        { en: 'Iqama Number :', ar: 'رقم الإقامة:', val: d.iqamaNumber },
+        { en: 'Iqama Expiration Date :', ar: 'تاريخ انتهاء الإقامة:', val: `${d.iqamaExpiryGre || '-'}  |  ${d.iqamaExpiryHij || '-'}` },
+        { en: 'Visa Holder :', ar: 'اسم صاحب التأشيرة:', val: d.fullName },
+        { en: 'Return Before :', ar: 'العودة قبل :', val: `${d.returnBeforeGre || '-'}  |  ${d.returnBeforeHij || '-'}` },
+        { en: 'Visa Issue Date :', ar: 'تاريخ إصدار التأشيرة:', val: `${d.issueDateGre || '-'}  |  ${d.issueDateHij || '-'}` },
+        { en: 'Duration (Days) :', ar: 'مدة التأشيرة (أيام):', val: d.duration }
+      ];
+
+      document.getElementById('certificateRows').innerHTML = certRows.map(r => `
+        <div class="grid grid-cols-3 items-center py-1.5 border-b border-slate-100">
+          <div class="font-bold text-slate-800 text-left">${r.en}</div>
+          <div class="font-bold text-slate-900 text-center">${r.val || '-'}</div>
+          <div class="arabic font-bold text-slate-800 text-right">${r.ar}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('certTimestamp').textContent = new Date().toLocaleString();
+    }
+
+    function downloadCertificatePDF() {
+      const element = document.getElementById('certificate-printable');
+      html2pdf().set({
+        margin: 0.4,
+        filename: 'Exit_ReEntry_Visa_Report.pdf',
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2 },
+        jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' }
+      }).from(element).save();
+    }
+  </script>
+</body>
+</html>
