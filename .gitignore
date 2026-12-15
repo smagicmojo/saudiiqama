@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+# Environment variables & API keys
+.env
+.env.local
+.env.*.local
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+logs/
+*.log
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Puppeteer / Temporary cache
+.cache/
+tmp/
+*.pdf
